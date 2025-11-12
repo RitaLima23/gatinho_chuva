@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cat in the Rain</title>
+  <style>
+    body {
+      margin: 0;
+      background-color: #000;
+      color: #00ffcc;
+      font-family: monospace;
+      overflow: hidden;
+    }
+
+    /* Fundo com o código */
+    pre {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      opacity: 0.25;
+      color: #00ffff;
+      white-space: pre-wrap;
+      padding: 20px;
+      z-index: 1;
+      line-height: 1.4em;
+    }
+
+    /* Canvas da chuva */
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 2;
+    }
+
+    /* Gato GIF */
+    .cat {
+      position: absolute;
+      bottom: 140px; /* antes era ~50px — subimos o gato */
+      left: 52%;     /* leve deslocamento à direita, mais natural */
+      transform: translateX(-50%);
+      width: 120px;
+      image-rendering: pixelated;
+      z-index: 3;
+    }
+  </style>
+</head>
+<body>
+  <pre>
+const cat = {
+  mood: "chilling",
+  watching: "the rain",
+  sittingOn: "the code"
+};
+
+function rainLoop() {
+  console.log("It's raining...");
+}
+  </pre>
+
+  <canvas id="rainCanvas"></canvas>
+
+  <!-- Gato GIF mais próximo do texto -->
+  <img src="cute-cat.gif" alt="Pixel cat" class="cat" />
+
+  <script>
+    const canvas = document.getElementById("rainCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    class Drop {
+      constructor() { this.reset(); }
+      reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * -canvas.height;
+        this.length = 10 + Math.random() * 20;
+        this.speed = 4 + Math.random() * 4;
+      }
+      update() {
+        this.y += this.speed;
+        if (this.y > canvas.height) this.reset();
+      }
+      draw() {
+        ctx.strokeStyle = "rgba(200, 200, 255, 0.6)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(this.x, this.y);
+        ctx.lineTo(this.x, this.y + this.length);
+        ctx.stroke();
+      }
+    }
+
+    const drops = Array.from({ length: 200 }, () => new Drop());
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drops.forEach(d => { d.update(); d.draw(); });
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
